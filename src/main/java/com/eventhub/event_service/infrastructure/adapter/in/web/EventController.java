@@ -109,6 +109,20 @@ public class EventController {
         return ResponseEntity.ok(ApiResponse.success(updatedEvent, "Logo del evento actualizado exitosamente"));
     }
 
+    @DeleteMapping("/{id}/branding/logo")
+    public ResponseEntity<ApiResponse<Event>> deleteEventLogo(
+            @PathVariable String id,
+            @RequestHeader(value = "X-Tenant-ID", required = false) String tenantId,
+            @RequestHeader(value = "X-Tenant-Roles", required = false) String tenantRoles,
+            @RequestHeader("X-User-Roles") String userRoles
+    ) {
+        Event existingEvent = getEventUseCase.getById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento no encontrado"));
+        accessPolicy.requireTenantStaff(existingEvent.getTenantId(), tenantId, tenantRoles, userRoles);
+        Event updatedEvent = updateEventLogoUseCase.execute(id, null);
+        return ResponseEntity.ok(ApiResponse.success(updatedEvent, "Logo del evento eliminado"));
+    }
+
     @PostMapping(value = "/{id}/branding/banner", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<Event>> uploadEventBanner(
             @PathVariable String id,
@@ -124,5 +138,19 @@ public class EventController {
         Event updatedEvent = updateEventBannerUseCase.execute(id, bannerUrl);
 
         return ResponseEntity.ok(ApiResponse.success(updatedEvent, "Banner del evento actualizado exitosamente"));
+    }
+
+    @DeleteMapping("/{id}/branding/banner")
+    public ResponseEntity<ApiResponse<Event>> deleteEventBanner(
+            @PathVariable String id,
+            @RequestHeader(value = "X-Tenant-ID", required = false) String tenantId,
+            @RequestHeader(value = "X-Tenant-Roles", required = false) String tenantRoles,
+            @RequestHeader("X-User-Roles") String userRoles
+    ) {
+        Event existingEvent = getEventUseCase.getById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento no encontrado"));
+        accessPolicy.requireTenantStaff(existingEvent.getTenantId(), tenantId, tenantRoles, userRoles);
+        Event updatedEvent = updateEventBannerUseCase.execute(id, null);
+        return ResponseEntity.ok(ApiResponse.success(updatedEvent, "Banner del evento eliminado"));
     }
 }

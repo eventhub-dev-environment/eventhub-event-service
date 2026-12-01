@@ -8,6 +8,7 @@ import java.util.Optional;
 public interface ManageCategoryUseCase {
     Category createCategory(Category category);
     Optional<Category> getById(String id);
+    List<Category> getAll();
     List<Category> getAllActive();
     Category updateCategory(String id, Category category);
 }

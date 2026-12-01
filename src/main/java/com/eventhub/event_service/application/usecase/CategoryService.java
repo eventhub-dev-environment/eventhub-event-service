@@ -29,6 +29,11 @@ public class CategoryService implements ManageCategoryUseCase {
     }
 
     @Override
+    public List<Category> getAll() {
+        return categoryRepositoryPort.findAll();
+    }
+
+    @Override
     public List<Category> getAllActive() {
         return categoryRepositoryPort.findAllActive();
     }

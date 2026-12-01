@@ -8,5 +8,6 @@ import java.util.Optional;
 public interface CategoryRepositoryPort {
     Category save(Category category);
     Optional<Category> findById(String id);
+    List<Category> findAll();
     List<Category> findAllActive();
 }

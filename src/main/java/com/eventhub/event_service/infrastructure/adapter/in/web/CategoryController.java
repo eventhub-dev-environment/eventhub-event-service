@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -37,9 +38,24 @@ public class CategoryController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Category>>> getAllActive() {
-        List<Category> categories = manageCategoryUseCase.getAllActive();
-        return ResponseEntity.ok(ApiResponse.success(categories, "Categorías activas recuperadas exitosamente"));
+    public ResponseEntity<ApiResponse<List<Category>>> getCategories(
+            @RequestParam(name = "status", defaultValue = "active") String status,
+            @RequestHeader(value = "X-User-Roles", required = false) String userRoles) {
+        List<Category> categories = switch (status) {
+            case "active" -> manageCategoryUseCase.getAllActive();
+            case "all" -> {
+                accessPolicy.requirePlatformAdmin(userRoles);
+                yield manageCategoryUseCase.getAll();
+            }
+            case "inactive" -> {
+                accessPolicy.requirePlatformAdmin(userRoles);
+                yield manageCategoryUseCase.getAll().stream()
+                        .filter(category -> !Boolean.TRUE.equals(category.getActive()))
+                        .toList();
+            }
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El estado de categoría no es válido");
+        };
+        return ResponseEntity.ok(ApiResponse.success(categories, "Categorías recuperadas exitosamente"));
     }
 
     @GetMapping("/{id}")

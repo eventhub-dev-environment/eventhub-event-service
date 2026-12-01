@@ -34,6 +34,13 @@ public class CategoryMongoAdapter implements CategoryRepositoryPort {
     }
 
     @Override
+    public List<Category> findAll() {
+        return repository.findAll().stream()
+                .map(this::mapToDomain)
+                .toList();
+    }
+
+    @Override
     public List<Category> findAllActive() {
         return repository.findByActiveTrue().stream()
                 .map(this::mapToDomain)
